@@ -102,6 +102,7 @@ from public.player_profiles p left join public.player_checkins c on c.user_id=p.
 group by p.user_id,p.display_name,p.avatar_url;
 
 grant select on public.player_profiles to anon,authenticated;
+grant insert,update on public.player_profiles to authenticated;
 grant select,insert,update,delete on public.player_library to authenticated;
 grant select on public.game_news to anon,authenticated;
 grant select on public.player_leaderboard to anon,authenticated;
