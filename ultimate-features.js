@@ -101,3 +101,144 @@
   if(client)client.auth.onAuthStateChange(()=>{Promise.resolve().then(refreshAll);});
   loadNews();loadGames();refreshAll();
 })();
+
+/* EL CLASSCO 2.0 — Storefront + personal library */
+(() => {
+  "use strict";
+  const $ = (s, root=document) => root.querySelector(s);
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const gamesRoot = $("#games");
+  if (!gamesRoot || $("#ecx-store")) return;
+
+  const section = document.createElement("section");
+  section.id = "ecx-store";
+  section.className = "section wrap";
+  section.innerHTML = `
+    <div class="kicker">EL CLASSCO STORE</div>
+    <h2>Oyun mağazası</h2>
+    <p class="subtitle">Kataloğu keşfet, oyunlarını tek tıkla kişisel kütüphanene ekle. Kütüphanenden oyunun detaylarına ve mevcut indirme sayfasına ulaş.</p>
+    <div class="ecx-store-tools"><input id="ecx-store-search" type="search" placeholder="Mağazada oyun ara..." aria-label="Mağazada oyun ara"><span id="ecx-store-count" class="ecx-badge">YÜKLENİYOR</span></div>
+    <div id="ecx-store-grid" class="ecx-store-grid"><div class="ecx-muted">Oyun kataloğu yükleniyor…</div></div>
+    <div class="ecx-library-head"><div><div class="kicker">YOUR COLLECTION</div><h2 style="margin-top:7px">Kütüphanem</h2><p class="subtitle">Mağazadan eklediğin oyunlar burada saklanır.</p></div><span id="ecx-store-library-count" class="ecx-badge">0 OYUN</span></div>
+    <div id="ecx-store-library" class="ecx-store-library"><div class="ecx-muted">Kütüphanen yükleniyor…</div></div>
+    <p id="ecx-store-status" class="ecx-status" role="status" aria-live="polite"></p>
+  `;
+  const css = document.createElement("style");
+  css.textContent = `
+    #ecx-store{scroll-margin-top:90px}
+    .ecx-store-tools{display:flex;gap:12px;align-items:center;margin:20px 0}
+    #ecx-store-search{flex:1;min-width:0;padding:13px 15px;border:1px solid rgba(192,132,252,.25);border-radius:11px;background:#100b1b;color:#fff;font:12px Inter,Arial;outline:none}
+    #ecx-store-search:focus{border-color:#a855f7}
+    .ecx-store-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+    .ecx-store-card{overflow:hidden;border:1px solid rgba(192,132,252,.2);border-radius:14px;background:linear-gradient(155deg,#211532,#100b19);min-width:0}
+    .ecx-store-cover{width:100%;aspect-ratio:460/215;object-fit:cover;display:block;background:radial-gradient(circle at 70% 20%,#7134a3,#100b19)}
+    .ecx-store-cover-fallback{aspect-ratio:460/215;display:grid;place-items:center;font-size:24px;font-weight:900;color:#e9d5ff;background:radial-gradient(circle at 70% 20%,#7134a3,#100b19)}
+    .ecx-store-info{padding:12px}
+    .ecx-store-info strong{display:block;font-size:12px;min-height:34px;line-height:1.45}
+    .ecx-store-info small{display:block;color:#b8accb;font-size:10px;margin:5px 0 11px}
+    .ecx-store-actions{display:flex;gap:7px}
+    .ecx-store-actions button{flex:1;min-width:0}
+    .ecx-store-library{display:grid;gap:9px;margin-top:15px}
+    .ecx-store-library-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;border:1px solid rgba(192,132,252,.18);border-radius:12px;background:#ffffff06}
+    .ecx-store-library-item strong{font-size:11px}
+    .ecx-store-library-item small{display:block;color:#b8accb;font-size:9px;margin-top:4px}
+    .ecx-store-library-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+    .ecx-store-library-actions select{width:auto;max-width:130px}
+    .ecx-library-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:50px}
+    @media(max-width:900px){.ecx-store-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:620px){.ecx-store-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.ecx-store-info{padding:9px}.ecx-store-info strong{font-size:10px}.ecx-store-actions{flex-direction:column}.ecx-store-library-item{align-items:flex-start;flex-direction:column}.ecx-library-head{align-items:flex-start}}
+  `;
+  document.head.appendChild(css);
+  gamesRoot.parentNode.insertBefore(section, gamesRoot);
+  const nav = $(".links");
+  if (nav) {
+    const discord = nav.querySelector(".discord");
+    [["#ecx-store","MAĞAZA"],["#ecx-store-library","KÜTÜPHANEM"]].forEach(([href,label]) => {
+      if (!nav.querySelector('a[href="'+href+'"]')) {
+        const a=document.createElement("a");a.href=href;a.textContent=label;nav.insertBefore(a,discord||null);
+      }
+    });
+  }
+
+  const ready = () => window.supabase && window.ELCLASSCO_SUPABASE_URL && window.ELCLASSCO_SUPABASE_ANON_KEY;
+  const client = ready() ? window.supabase.createClient(window.ELCLASSCO_SUPABASE_URL,window.ELCLASSCO_SUPABASE_ANON_KEY) : null;
+  let catalog=[], user=null, library=[];
+  const status = (message,error=false) => {const el=$("#ecx-store-status");if(el){el.textContent=message;el.style.color=error?"#fda4af":"#c4b5fd";}};
+  const fallbackCatalog = () => [...document.querySelectorAll("#grid .game")].map((card,index)=>({
+    id:card.querySelector(".game-title")?.textContent.trim() || String(index),
+    name:card.querySelector(".game-title")?.textContent.trim() || "Oyun",
+    category:card.querySelector(".game-category")?.textContent.trim() || "PC Oyunu",
+    cover_url:card.querySelector(".cover img")?.getAttribute("src") || ""
+  })).filter(g=>g.name);
+
+  function renderStore(){
+    const query=$("#ecx-store-search").value.trim().toLocaleLowerCase("tr-TR");
+    const visible=catalog.filter(g=>(g.name+" "+(g.category||"")).toLocaleLowerCase("tr-TR").includes(query));
+    $("#ecx-store-count").textContent=visible.length+" OYUN";
+    const grid=$("#ecx-store-grid");grid.replaceChildren();
+    if(!visible.length){grid.innerHTML='<div class="ecx-muted">Aramana uygun oyun bulunamadı.</div>';return;}
+    visible.forEach(game=>{
+      const card=document.createElement("article");card.className="ecx-store-card";
+      const cover=String(game.cover_url||"");
+      if(/^https:\/\//i.test(cover)){const img=document.createElement("img");img.className="ecx-store-cover";img.loading="lazy";img.alt=game.name+" kapak görseli";img.src=cover;card.appendChild(img);}
+      else{const fallback=document.createElement("div");fallback.className="ecx-store-cover-fallback";fallback.textContent=game.name.split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();card.appendChild(fallback);}
+      const info=document.createElement("div");info.className="ecx-store-info";
+      const title=document.createElement("strong");title.textContent=game.name;
+      const category=document.createElement("small");category.textContent=game.category||"PC Oyunu";
+      const actions=document.createElement("div");actions.className="ecx-store-actions";
+      const add=document.createElement("button");add.className="ecx-btn primary";add.textContent=library.some(x=>String(x.game_id)===String(game.id))?"Kütüphanede ✓":"＋ Kütüphaneye ekle";add.disabled=library.some(x=>String(x.game_id)===String(game.id));add.addEventListener("click",()=>addGame(game));
+      const details=document.createElement("button");details.className="ecx-btn";details.textContent="Detaylar";details.addEventListener("click",()=>openGame(game.name));
+      actions.append(add,details);info.append(title,category,actions);card.appendChild(info);grid.appendChild(card);
+    });
+  }
+  function openGame(name){
+    const card=[...document.querySelectorAll("#grid .game")].find(el=>el.querySelector(".game-title")?.textContent.trim().toLocaleLowerCase("tr-TR")===String(name).trim().toLocaleLowerCase("tr-TR"));
+    if(card){card.click();return;}
+    status("Bu oyun kataloğun detay ekranında bulunamadı. Ana oyun kataloğunu kontrol et.",true);
+  }
+  async function loadLibrary(){
+    if(!client||!user){library=[];renderStore();$("#ecx-store-library-count").textContent="0 OYUN";$("#ecx-store-library").innerHTML='<div class="ecx-muted">Kişisel kütüphaneni kullanmak için hesabına giriş yap.</div>';return;}
+    const {data,error}=await client.from("player_library").select("id,game_id,game_name,status,updated_at").eq("user_id",user.id).order("updated_at",{ascending:false}).limit(300);
+    if(error){status("Kütüphane yüklenemedi: "+error.message,true);return;}
+    library=data||[];renderStore();renderLibrary();
+  }
+  function renderLibrary(){
+    const box=$("#ecx-store-library");$("#ecx-store-library-count").textContent=library.length+" OYUN";box.replaceChildren();
+    if(!library.length){box.innerHTML='<div class="ecx-muted">Kütüphanen henüz boş. Mağazadan ilk oyununu ekle!</div>';return;}
+    const labels={wishlist:"İstek listesi",playing:"Oynuyorum",completed:"Tamamlandı"};
+    library.forEach(item=>{
+      const row=document.createElement("article");row.className="ecx-store-library-item";
+      const details=document.createElement("div");const name=document.createElement("strong");name.textContent=item.game_name;const meta=document.createElement("small");meta.textContent=labels[item.status]||"Kütüphanede";details.append(name,meta);
+      const actions=document.createElement("div");actions.className="ecx-store-library-actions";
+      const open=document.createElement("button");open.className="ecx-btn primary";open.textContent="Oyunu aç / indir";open.addEventListener("click",()=>openGame(item.game_name));
+      const select=document.createElement("select");select.className="ecx-select";select.setAttribute("aria-label",item.game_name+" durumu");select.innerHTML='<option value="wishlist">İstek listesi</option><option value="playing">Oynuyorum</option><option value="completed">Tamamlandı</option>';select.value=item.status;select.addEventListener("change",async()=>{const {error}=await client.from("player_library").update({status:select.value,updated_at:new Date().toISOString()}).eq("id",item.id);if(error){status("Durum güncellenemedi: "+error.message,true);return;}item.status=select.value;renderLibrary();});
+      const remove=document.createElement("button");remove.className="ecx-btn";remove.textContent="Kaldır";remove.addEventListener("click",async()=>{const {error}=await client.from("player_library").delete().eq("id",item.id);if(error){status("Oyun kaldırılamadı: "+error.message,true);return;}library=library.filter(x=>x.id!==item.id);renderLibrary();renderStore();status("Oyun kütüphanenden kaldırıldı.");});
+      actions.append(open,select,remove);row.append(details,actions);box.appendChild(row);
+    });
+  }
+  async function addGame(game){
+    if(!client){status("Kütüphane için Supabase bağlantısı gerekli.",true);return;}
+    const {data,error}=await client.auth.getUser();user=data?.user||null;
+    if(error||!user){$("#authAccountBtn")?.click();status("Oyunu eklemek için ücretsiz hesabına giriş yap.",true);return;}
+    const {error:saveError}=await client.from("player_library").upsert({user_id:user.id,game_id:String(game.id),game_name:game.name,status:"wishlist",updated_at:new Date().toISOString()},{onConflict:"user_id,game_id"});
+    if(saveError){status("Oyun eklenemedi: "+saveError.message,true);return;}
+    await loadLibrary();status(game.name+" kütüphanene eklendi.");
+  }
+  async function loadCatalog(){
+    if(client){
+      const {data,error}=await client.from("games").select("id,name,category,cover_url,is_cheat").eq("is_cheat",false).order("name").limit(500);
+      if(!error&&data?.length)catalog=data;
+    }
+    if(!catalog.length)catalog=fallbackCatalog();
+    renderStore();
+    if(!catalog.length)status("Oyun kataloğu yüklenemedi. Mevcut oyun listesi korunuyor.",true);
+  }
+  $("#ecx-store-search").addEventListener("input",renderStore);
+  if(client){
+    client.auth.getUser().then(({data})=>{user=data?.user||null;loadLibrary();});
+    client.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;loadLibrary();});
+  }else{
+    $("#ecx-store-library").innerHTML='<div class="ecx-muted">Kütüphane için giriş sistemi bağlantısı gerekli.</div>';
+  }
+  loadCatalog();
+})();
