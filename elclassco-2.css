@@ -43,3 +43,46 @@ footer{border-top:1px solid #ffffff15!important;background:#090e15!important;col
 #ecx-store,#ecx-universe,#games,#about{width:min(1460px,94%);margin-left:auto;margin-right:auto}
 #ecx-library{display:block;scroll-margin-top:100px}
 @media(max-width:760px){.launcher-welcome{grid-template-columns:1fr;gap:8px;padding:32px 5%;min-height:0}.launcher-welcome:before{inset:10px 0}.launcher-welcome h1{font-size:44px}.launcher-feature .hero-showcase{padding:12px 0}.launcher-section-heading{align-items:flex-start;flex-direction:column}.launcher-section-heading>a{white-space:normal}}
+
+/* EL CLASSCO PURPLE GALAXY LAUNCHER */
+:root{--bg:#080512;--surface:#120b20;--surface2:#1b1030;--line:#7043a755;--accent:#b66cff;--accent2:#e1b5ff;--white:#fbf7ff;--muted:#b4a2c9;--purple:#b66cff;--pink:#f08cff;--ec-surface:#120b20;--ec-line:#7043a755;--ec-muted:#b4a2c9}
+html{background:#080512}
+body{background:radial-gradient(ellipse at 12% 8%,#55218a55,transparent 34%),radial-gradient(ellipse at 88% 22%,#35106b66,transparent 32%),radial-gradient(ellipse at 55% 75%,#27104b55,transparent 42%),linear-gradient(145deg,#080512,#10091d 52%,#080512)!important;background-attachment:fixed!important}
+body:before{display:block!important;z-index:0!important;opacity:.42!important;background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 60%),radial-gradient(1px 1px at 80px 120px,#e6c7ff 50%,transparent 60%),radial-gradient(1.5px 1.5px at 160px 70px,#fff 50%,transparent 60%),radial-gradient(1px 1px at 230px 180px,#c78cff 50%,transparent 60%),radial-gradient(1px 1px at 300px 40px,#fff 50%,transparent 60%);background-size:340px 240px;animation:ec-stars-drift 95s linear infinite;pointer-events:none}
+body:after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.48;background:radial-gradient(ellipse at 72% 12%,#8b35e522,transparent 38%),radial-gradient(ellipse at 18% 65%,#5b21b622,transparent 36%);animation:ec-nebula 18s ease-in-out infinite alternate}
+body>*{position:relative;z-index:1}
+@keyframes ec-stars-drift{to{background-position:0 240px,0 -240px,0 480px,0 -480px,0 240px}}
+@keyframes ec-nebula{from{transform:scale(1);opacity:.28}to{transform:scale(1.08);opacity:.62}}
+header{background:rgba(10,5,20,.82)!important;border-bottom:1px solid #b66cff35!important;box-shadow:0 10px 35px #0005}
+.nav{min-height:82px}.brand-text{background:linear-gradient(100deg,#fff,#c58aff 55%,#f0b4ff)!important;color:transparent!important;background-clip:text!important}
+.links a,.links button{color:#d8c6ee!important;transition:color .2s,transform .2s}.links a:hover,.links button:hover{color:#fff!important;transform:translateY(-1px)}
+.links .discord{background:linear-gradient(110deg,#7735c7,#bd58ed)!important;box-shadow:0 5px 22px #a855f744}
+.auth-account{border-color:#b66cff88!important;color:#e4c5ff!important;background:#a855f71c!important}
+.launcher-welcome{min-height:510px;padding-top:62px;padding-bottom:62px}
+.launcher-welcome:before{background:radial-gradient(ellipse at 82% 40%,#9b4be955,transparent 42%),radial-gradient(ellipse at 12% 90%,#4e1a8a66,transparent 45%),linear-gradient(115deg,#1b1030ed,#10091ee8 58%,#241039ed)!important;border:1px solid #b66cff44!important;box-shadow:0 25px 90px #0008,inset 0 0 65px #a855f711}
+.launcher-overline,.launcher-section-heading>div>span,.kicker{color:#d5a4ff!important}
+.launcher-welcome h1 em{background:linear-gradient(90deg,#b66cff,#ef9bff 55%,#fff)!important;background-clip:text!important;color:transparent!important}
+.launcher-welcome-copy p,.subtitle,.lead{color:#c0b0d4!important}.launcher-cta a,.btn.primary{background:linear-gradient(110deg,#9b4de0,#d16bea)!important;color:#fff!important;box-shadow:0 9px 28px #a855f744!important}
+.launcher-cta a.secondary{background:#211333!important;border-color:#b66cff55!important}.launcher-proof b{color:#f5e9ff}
+.launcher-section-heading h2,h2{color:#faf5ff}.launcher-section-heading>a{color:#d7a4ff}
+#announcementsSection,.featured-card,.trend-card,.game,.roblox-center-card,#about .panel,#ecx-store .ecx-store-card,#ecx-universe .ecx-card{background:linear-gradient(145deg,#1b1030ee,#100a1dee)!important;border-color:#a66bd044!important;box-shadow:0 12px 35px #0004!important}
+.game{transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s!important}.game:hover{transform:translateY(-7px) scale(1.012)!important;border-color:#d59aff!important;box-shadow:0 18px 42px #8b35e533!important}
+.game-link,.filter,#ecx-store .ecx-btn,#ecx-universe .ecx-btn{background:#26143b!important;border-color:#a66bd066!important;color:#e6c9ff!important}
+.filter.active,.filter:hover,.game-link:hover{background:linear-gradient(110deg,#9345d6,#c45ce8)!important;color:white!important}
+.search input,.sort-select,#ecx-store .ecx-select{background:#10091c!important;border-color:#8050aa77!important;color:#fff!important}
+#ecx-store,#ecx-universe,#games,#about{position:relative}#ecx-store:before,#games:before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#b66cff88,transparent)}
+#chat-toggle,.chat-send,.auth-action,.part-btn{background:linear-gradient(120deg,#9345d6,#d05fe9)!important;color:#fff!important;box-shadow:0 8px 28px #a855f744!important}
+#chat-box,.auth-card,.modal-content{background:#130b21!important;border-color:#a66bd077!important}#chat-box .chat-header{background:linear-gradient(120deg,#291342,#56217e 60%,#702c89)!important}
+footer{background:#090513!important;border-color:#7043a744!important}
+.ecx-settings-trigger{border:1px solid #b66cff66!important;border-radius:9px!important;padding:10px 12px!important;background:#a855f71c!important;color:#f0dcff!important}
+.ecx-settings-panel{position:absolute;right:0;top:calc(100% + 12px);width:min(310px,calc(100vw - 28px));padding:18px;background:#160d25;border:1px solid #a66bd088;border-radius:14px;box-shadow:0 20px 60px #000b;z-index:300;display:none}
+.ecx-settings-panel.open{display:block;animation:ec-settings-in .18s ease-out}.ecx-settings-panel h3{font-size:14px;margin:0 0 14px;color:#fff}
+.ecx-settings-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #ffffff12;color:#cbb9df;font-size:11px}
+.ecx-settings-row button{border:1px solid #a66bd066;background:#29163e;color:#f0dcff;padding:7px 10px;border-radius:7px;font-size:10px;cursor:pointer}
+.ecx-settings-note{font-size:9px;color:#9e8ab4;line-height:1.6;margin:12px 0 0}@keyframes ec-settings-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+body.ec-compact .grid{gap:9px!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}body.ec-compact .game-info{padding:9px!important}
+body.ec-no-motion *,body.ec-no-motion *:before,body.ec-no-motion *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+body.ec-galaxy-off{background:#080512!important}body.ec-galaxy-off:before,body.ec-galaxy-off:after{display:none!important}
+@media(max-width:1000px){body.ec-compact .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:700px){.nav{gap:8px}.links{position:relative}.ecx-settings-panel{right:auto;left:0;top:calc(100% + 8px)}body.ec-compact .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.launcher-welcome{min-height:0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
