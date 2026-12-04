@@ -96,7 +96,7 @@ $$;
 revoke all on function public.claim_daily_xp() from public;
 grant execute on function public.claim_daily_xp() to authenticated;
 
-create or replace view public.player_leaderboard with (security_invoker = true) as
+create or replace view public.player_leaderboard as
 select p.user_id,p.display_name,p.avatar_url,(25+count(c.id)*10)::bigint as total_xp,count(c.id)::bigint as checkin_count
 from public.player_profiles p left join public.player_checkins c on c.user_id=p.user_id
 group by p.user_id,p.display_name,p.avatar_url;
