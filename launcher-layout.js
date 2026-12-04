@@ -7,8 +7,9 @@
   var games=document.getElementById('games');
   if(!main||!header||!hero||!games)return;
   document.body.dataset.launcherBuilt='1';
-  var nav=header.querySelector('.links');
-  if(nav)nav.innerHTML='<a href="#ecx-store">MAĞAZA</a><a href="#games">KEŞFET</a><a href="#ecx-library">KÜTÜPHANEM</a><a href="#ecx-universe">OYUNCU</a><a href="#about">TOPLULUK</a><a href="./roblox.html">ROBLOX</a><a class="discord" href="https://discord.gg/rJBhRxVuY" target="_blank" rel="noopener noreferrer">DISCORD ↗</a><button id="authAccountBtn" class="auth-account" type="button">Giriş / Kayıt</button>';
+  var nav=header.querySelector('.links'),accountButton=document.getElementById('authAccountBtn');
+  if(nav)nav.innerHTML='<a href="#ecx-store">MAĞAZA</a><a href="#games">KEŞFET</a><a href="#ecx-library">KÜTÜPHANEM</a><a href="#ecx-universe">OYUNCU</a><a href="#about">TOPLULUK</a><a href="./roblox.html">ROBLOX</a><a class="discord" href="https://discord.gg/rJBhRxVuY" target="_blank" rel="noopener noreferrer">DISCORD ↗</a>';
+  if(nav&&accountButton)nav.appendChild(accountButton);
   var welcome=document.createElement('section');welcome.className='launcher-welcome wrap';
   welcome.innerHTML='<div class="launcher-welcome-copy"><span class="launcher-overline">EL CLASSCO GAME STORE</span><h1>OYUNUNU BUL.<br><em>ÜCRETSİZ KEŞFET.</em></h1><p>Yeni dünyalar, ücretsiz oyunlar ve topluluğun tek bir yerde. Kütüphaneni oluştur, favorilerini takip et.</p><div class="launcher-cta"><a href="#ecx-store">MAĞAZAYA GİT <b>↗</b></a><a class="secondary" href="#games">TÜM OYUNLAR</a></div><div class="launcher-proof"><span><b id="launcherGameCount">—</b> OYUN</span><span><b>ÜCRETSİZ</b> KEŞİF</span><span><b id="launcherVisitors">—</b> AKTİF OYUNCU</span></div></div><div class="launcher-feature"></div>';
   if(showcase)welcome.querySelector('.launcher-feature').appendChild(showcase);
