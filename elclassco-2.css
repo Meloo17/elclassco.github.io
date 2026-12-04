@@ -29,3 +29,17 @@ footer{border-top:1px solid #ffffff15!important;background:#090e15!important;col
 @media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.links{gap:13px}.hero{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.nav{flex-wrap:wrap;padding:10px 0;gap:10px}.links{width:100%;order:2;overflow-x:auto;justify-content:flex-start;padding:7px 0}.links a,.links button{white-space:nowrap}.hero{grid-template-columns:1fr;padding:35px 0 25px;gap:12px}.hero:before{inset:0 -3vw 0 0}.hero-main{padding:20px 5vw}.hero-showcase{padding:12px 5vw;max-width:520px}.stats{gap:18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.trending-grid{grid-template-columns:1fr}.section{padding:28px 0}.tools{flex-direction:column}}
 @media(max-width:420px){h1{font-size:42px}.grid{gap:8px}.game-info{padding:9px}.game-title{font-size:10px}}
+/* Launcher-first storefront composition */
+.launcher-welcome{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:30px;min-height:470px;padding:54px 5%;position:relative;isolation:isolate}
+.launcher-welcome:before{content:"";position:absolute;inset:25px 0;border-radius:20px;background:radial-gradient(ellipse at 78% 45%,#2e7b6b66,transparent 42%),linear-gradient(110deg,#172231,#111a25 65%,#17312f);border:1px solid #ffffff14;z-index:-1}
+.launcher-welcome-copy{padding:12px 0}.launcher-overline,.launcher-section-heading>div>span{font-size:9px;letter-spacing:2.2px;color:#8de8d0;font-weight:850}
+.launcher-welcome h1{font-size:clamp(42px,5.3vw,70px);letter-spacing:-3.5px;margin:20px 0 16px;line-height:.98}
+.launcher-welcome h1 em{color:#79e0c3}.launcher-welcome-copy p{max-width:480px;color:#a8b6c8;font-size:13px;line-height:1.8}
+.launcher-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}.launcher-cta a{display:inline-flex;align-items:center;gap:20px;padding:14px 17px;background:#79e0c3;color:#081c17;border-radius:7px;font-size:10px;font-weight:900;letter-spacing:.5px}.launcher-cta a.secondary{background:#1c2938;color:#dce7f2;border:1px solid #ffffff20}
+.launcher-proof{display:flex;gap:24px;flex-wrap:wrap;margin-top:29px}.launcher-proof span{font-size:8px;color:#8595a9;letter-spacing:1.2px}.launcher-proof b{display:block;color:#f3f7fb;font-size:16px;margin-bottom:4px}
+.launcher-feature{min-width:0}.launcher-feature .hero-showcase{padding:15px}.launcher-feature .showcase-window{transform:none}
+.launcher-section-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;padding:35px 0 10px}.launcher-section-heading h2{font-size:27px;margin:8px 0}.launcher-section-heading p{color:#91a0b2;font-size:11px;margin:0}.launcher-section-heading>a{font-size:9px;font-weight:900;letter-spacing:1px;color:#8de8d0;white-space:nowrap}
+.launcher-discovery #trendingSection{width:100%;padding-top:30px}.launcher-discovery .featured-wrap{width:100%}
+#ecx-store,#ecx-universe,#games,#about{width:min(1460px,94%);margin-left:auto;margin-right:auto}
+#ecx-library{display:block;scroll-margin-top:100px}
+@media(max-width:760px){.launcher-welcome{grid-template-columns:1fr;gap:8px;padding:32px 5%;min-height:0}.launcher-welcome:before{inset:10px 0}.launcher-welcome h1{font-size:44px}.launcher-feature .hero-showcase{padding:12px 0}.launcher-section-heading{align-items:flex-start;flex-direction:column}.launcher-section-heading>a{white-space:normal}}
