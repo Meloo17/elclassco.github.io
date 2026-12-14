@@ -86,6 +86,9 @@
     <h2>Hesap ayarları</h2>
     <p class="profile-email" id="profileEmail">Hesap bilgileri yükleniyor...</p>
     <label>Görünen ad<input id="profileDisplayName" maxlength="40" placeholder="Adın"></label>
+    <label>Yaş (isteğe bağlı)<input id="profileAge" type="number" min="13" max="99" placeholder="Örn. 17"></label>
+    <label>İş / meslek<input id="profileOccupation" maxlength="60" placeholder="Örn. Öğrenci, yazılımcı..."></label>
+    <label>Kendinden bahset<input id="profileAbout" maxlength="500" placeholder="İlgi alanların, hedeflerin, AUREX'in bilmesini istediklerin..."></label>
     <button class="primary-button full" id="profileSave" type="button">Profili kaydet</button>
     <button class="profile-signout" id="profileSignout" type="button">Oturumu kapat</button>
     <p class="profile-note">Profil bilgilerin hesabına bağlıdır.</p>`;
@@ -107,6 +110,9 @@
     if (!user) { $("authDialog")?.showModal(); return; }
     $("profileEmail").textContent = user.email || "E-posta bilgisi yok";
     $("profileDisplayName").value = user.user_metadata?.display_name || user.user_metadata?.name || "";
+    $("profileAge").value = user.user_metadata?.aurex_age || "";
+    $("profileOccupation").value = user.user_metadata?.aurex_occupation || "";
+    $("profileAbout").value = user.user_metadata?.aurex_about || "";
     accountDialog.showModal();
   }
   $("accountBtn")?.addEventListener("click", openProfile, true);
@@ -118,8 +124,12 @@
     const client = getClient();
     if (!client) return;
     const display_name = $("profileDisplayName").value.trim();
-    if (!display_name) { notify("Görünen ad boş olamaz."); return; }
-    const { error } = await client.auth.updateUser({ data: { display_name } });
+    const ageRaw = $("profileAge").value.trim();
+    const age = ageRaw ? Number(ageRaw) : null;
+    if (ageRaw && (!Number.isInteger(age) || age < 13 || age > 99)) { notify("Yaş alanını kontrol et."); return; }
+    const aurex_occupation = $("profileOccupation").value.trim();
+    const aurex_about = $("profileAbout").value.trim();
+    const { error } = await client.auth.updateUser({ data: { display_name, aurex_age: age, aurex_occupation, aurex_about } });
     if (error) { notify("Profil kaydedilemedi: " + error.message); return; }
     const name = $("accountName");
     if (name) name.textContent = display_name;
@@ -134,6 +144,53 @@
     accountDialog.close();
     location.reload();
   });
+
+  // Settings: local display preferences and optional private profile data.
+  const settingsBtn = $("settingsBtn");
+  if (settingsBtn) {
+    const settings = document.createElement("dialog");
+    settings.className = "profile-dialog settings-dialog";
+    settings.innerHTML = `
+      <form method="dialog" class="profile-dialog-close"><strong>AUREX SETTINGS</strong><button class="icon-button" aria-label="Kapat">×</button></form>
+      <div class="profile-dialog-mark">⚙</div><h2>Görünüm ayarları</h2>
+      <label>Yazı boyutu<select id="aurexFontSize"><option value="1">Normal</option><option value="1.12">Biraz büyük</option><option value="1.22">Büyük</option><option value="1.32">Çok büyük</option></select></label>
+      <label>Görünüm<select id="aurexTheme"><option value="dark">Koyu</option><option value="light">Açık</option></select></label>
+      <button class="primary-button full" id="saveAurexSettings" type="button">Ayarları kaydet</button>
+      <p class="profile-note">Yazı ve görünüm tercihleri bu cihazda saklanır. Kişisel profil bilgilerini sol alttaki hesap bölümünden düzenleyebilirsin.</p>`;
+    document.body.appendChild(settings);
+    const prefs = (() => { try { return JSON.parse(localStorage.getItem("aurex.preferences.v1") || "{}"); } catch { return {}; } })();
+    const applyPrefs = () => {
+      const scale = Number(prefs.fontScale || 1.12);
+      document.documentElement.style.setProperty("--aurex-font-scale", String(scale));
+      document.body.classList.toggle("light-mode", prefs.theme === "light");
+    };
+    $("aurexFontSize").value = String(prefs.fontScale || 1.12);
+    $("aurexTheme").value = prefs.theme || "dark";
+    applyPrefs();
+    settingsBtn.addEventListener("click", () => settings.showModal());
+    $("saveAurexSettings").addEventListener("click", () => {
+      prefs.fontScale = Number($("aurexFontSize").value);
+      prefs.theme = $("aurexTheme").value;
+      localStorage.setItem("aurex.preferences.v1", JSON.stringify(prefs));
+      applyPrefs(); settings.close(); notify("Ayarların kaydedildi.");
+    });
+  }
+
+  // Developer shortcut opens the existing assistant with a focused coding prompt.
+  const modelMenu = $("modelMenu");
+  if (modelMenu && !document.getElementById("developerShortcut")) {
+    const dev = document.createElement("button");
+    dev.type = "button"; dev.id = "developerShortcut"; dev.className = "tool-button";
+    dev.textContent = "{ } Developer";
+    dev.title = "AUREX Developer";
+    dev.addEventListener("click", () => {
+      const input = $("messageInput");
+      input.value = "AUREX Developer modunda yardımcı ol. Kodumu incele, hataları açıkla ve güvenli, çalışan çözüm öner.\n\n";
+      input.focus(); input.dispatchEvent(new Event("input", { bubbles: true }));
+      notify("Developer çalışma alanı hazır. Kodunu mesaja ekleyebilirsin.");
+    });
+    toolbar?.querySelector(".composer-tools")?.appendChild(dev);
+  }
 
   // Browser speech input and read-aloud. Audio stays on the device.
   const toolbar = document.querySelector(".composer-toolbar");
