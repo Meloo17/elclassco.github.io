@@ -40,9 +40,9 @@
   $("stopScreen").addEventListener("click",stopScreen);dialog.addEventListener("close",stopScreen);
   window.addEventListener("message",event=>{if(event.source!==$("codePreview").contentWindow||event.data?.type!=="aurex-code-output")return;const out=$("codeConsole");out.textContent+=(out.textContent?"\n":"")+String(event.data.value).slice(0,1500);out.scrollTop=out.scrollHeight;});
   $("runCode").addEventListener("click",()=>{
-    const html=$("studioHtml").value,css=$("studioCss").value,js=$("studioJs").value.replace(/<\\/script/gi,"<\\\\/script");
-    const bridge=`<script>const send=(...v)=>parent.postMessage({type:"aurex-code-output",value:v.map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(" ") },"*");console.log=(...v)=>send(...v);console.error=(...v)=>send("HATA:",...v);window.onerror=(m)=>send("HATA:",m);<\\/script>`;
-    const doc=`<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta charset="utf-8"><style>${css}</style></head><body>${html}${bridge}<script>${js}<\\/script></body></html>`;
+    const html=$("studioHtml").value,css=$("studioCss").value,js=$("studioJs").value.replace(/<\/script/gi,"<\\/script");
+    const bridge=\`<script>const send=(...v)=>parent.postMessage({type:"aurex-code-output",value:v.map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(" ") },"*");console.log=(...v)=>send(...v);console.error=(...v)=>send("HATA:",...v);window.onerror=(m)=>send("HATA:",m);</script>\`;
+    const doc=\`<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta charset="utf-8"><style>\${css}</style></head><body>\${html}\${bridge}<script>\${js}</script></body></html>\`;
     $("codeConsole").textContent="Çalıştırıldı. console.log çıktıları burada görünür.";
     $("codePreview").srcdoc=doc;
   });
