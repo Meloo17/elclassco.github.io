@@ -14,3 +14,19 @@
 .profile-dialog label{display:block;font-size:10px;color:#b7bbc6;margin:13px 0}.profile-dialog input{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #ffffff18;border-radius:9px;background:#0c0f15;color:white;outline:0;font-size:12px}.profile-dialog input:focus{border-color:#a78bfa88}
 .profile-signout{width:100%;margin-top:10px;padding:10px;border:1px solid #e28a8a35;border-radius:8px;background:#e28a8a0c;color:#e6a2a2;font-size:10px;cursor:pointer}.profile-note{text-align:center;font-size:9px;color:#707787;margin:14px 0 0}
 @media(max-width:650px){.history-search{margin-top:5px}.voice-button{font-size:9px}.read-aloud{font-size:8px}}
+
+/* AUREX 2.0 readability and settings */
+:root{--aurex-font-scale:1.12}
+body{font-size:calc(14px * var(--aurex-font-scale))}
+.sidebar,.topbar,.history-head,.history-item,.history-empty,.breadcrumb,.connection-pill,
+.composer textarea,.tool-button,.composer-foot,.message-name,.message-text,.prompt-card strong,
+.prompt-card small,.profile-copy strong,.profile-copy small,.auth-dialog label,.auth-dialog input,
+.auth-switch,.toast,.model-menu b,.model-menu small{font-size:calc(1em * var(--aurex-font-scale))}
+.message-text{font-size:calc(14px * var(--aurex-font-scale));line-height:1.85}
+.message-name{font-size:calc(11px * var(--aurex-font-scale))}
+.tool-button{font-size:calc(11px * var(--aurex-font-scale))}
+.history-search{font-size:calc(12px * var(--aurex-font-scale))}
+.settings-dialog select{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #ffffff18;border-radius:9px;background:#0c0f15;color:white;font-size:13px}
+.settings-dialog label{display:block;font-size:12px;color:#b7bbc6;margin:15px 0}
+.profile-dialog input{font-size:13px}
+@media(max-width:650px){.message-text{font-size:calc(14px * var(--aurex-font-scale))}.welcome-copy{font-size:calc(12px * var(--aurex-font-scale))}.prompt-card small{font-size:calc(9px * var(--aurex-font-scale))}}
