@@ -189,7 +189,7 @@
       input.focus(); input.dispatchEvent(new Event("input", { bubbles: true }));
       notify("Developer çalışma alanı hazır. Kodunu mesaja ekleyebilirsin.");
     });
-    toolbar?.querySelector(".composer-tools")?.appendChild(dev);
+    document.querySelector(".composer-tools")?.appendChild(dev);
   }
 
   // Browser speech input and read-aloud. Audio stays on the device.
